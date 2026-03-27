@@ -12,7 +12,7 @@
 
 ## 🏗 Архитектура микросервисов
 
-Проект разделен на доменные зоны. Каждый сервис имеет свою зону ответственности, базу данных (где это необходимо) и общается с другими сервисами через брокер сообщений (Kafka/Redis) и REST/gRPC.
+Проект разделен на доменные зоны. Каждый сервис имеет свою зону ответственности, базу данных (где это необходимо) и общается с другими сервисами через брокер сообщений (Redis) и REST/gRPC.
 
 ### Схема взаимодействия
 
@@ -37,10 +37,7 @@ graph TD
         Geo_Svc --> PG_Geo[(PostgreSQL + PostGIS<br/>Location)]
         Matching_Svc --> Redis_Match[(Redis<br/>Queue Recommendations)]
         Chat_Svc --> PG_Chat[(PostgreSQL<br/>Messages)]
-        
-        Profile_Svc <--> Kafka[Kafka / RabbitMQ]
-        Matching_Svc <--> Kafka
-        Geo_Svc <--> Kafka
+      
     end
 
     subgraph Support
@@ -57,8 +54,7 @@ graph TD
 | **Profile Service** | gRPC | Go | Управляет CRUD операциями анкет. Хранит основную информацию о пользователе (возраст, имя, описание, интересы). |
 | **Matching Service** | gRPC | Go | Сердце дейтинг-алгоритма. Вычисляет взаимные симпатии, генерирует ленту рекомендаций (использует Redis для очередей). |
 | **Geo Service** | gRPC | Go | Отвечает за поиск “рядом”. Использует PostGIS для пространственных запросов. |
-| **Chat Service** | WebSocket / gRPC | Go | Обрабатывает доставку сообщений после успешного матча. |
-| **Notifier** | Kafka Consumer | Go | Отправляет push-уведомления пользователям в Telegram о новых лайках или сообщениях. |
+| **Chat Service** | WebSocket / gRPC | Go | Обрабатывает доставку сообщений после успешного матча. |S
 
 ## 🗄 Связи и Базы Данных
 
@@ -98,8 +94,7 @@ graph TD
     *   PostgreSQL (драйвер `pgx`)
     *   Redis (клиент `go-redis`)
     *   MinIO (клиент `minio-go`)
-*   **Брокер сообщений**: Apache Kafka (библиотека `segmentio/kafka-go`) или RabbitMQ.
-*   **Инфраструктура**: Docker, Docker Compose (для локальной разработки), Kubernetes (для продакшена).
+*   **Инфраструктура**: Docker, Docker Compose
 
 ## 📁 Структура репозитория (монорепозиторий)
 
@@ -118,7 +113,7 @@ GoVinchik/
 │   ├── geo/                # Геосервис
 │   ├── chat/               # Сервис чатов
 │   └── notifier/           # Сервис уведомлений
-├── pkg/                    # Общие утилиты (логгер, конфиги, клиенты Kafka/Redis)
+├── pkg/                    # Общие утилиты (логгер, конфиги, Redis)
 ├── migrations/             # Скрипты миграций для всех БД
 ├── deployments/            # Dockerfile, docker-compose.yml, helm charts
 └── README.md
